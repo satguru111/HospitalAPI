@@ -1,21 +1,56 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
 
-from app.schemas import LoginRequest, TokenResponse
+import app.schemas as schemas
+import app.crud as crud
+
+from app.database import get_db
 
 router = APIRouter()
 
 
-@router.post("/login", response_model=TokenResponse)
-def login(user: LoginRequest):
+# ==========================================
+# User Registration
+# ==========================================
+@router.post("/register", response_model=schemas.UserResponse)
+def register_user(
+    user: schemas.UserCreate,
+    db: Session = Depends(get_db)
+):
+    # Check if username already exists
+    existing_user = crud.get_user_by_username(db, user.username)
 
-    if user.username == "admin" and user.password == "admin123":
+    if existing_user:
+        raise HTTPException(
+            status_code=400,
+            detail="Username already exists"
+        )
 
-        return {
-            "access_token": "demo-token-123456",
-            "token_type": "bearer"
-        }
+    return crud.create_user(db, user)
 
-    raise HTTPException(
-        status_code=401,
-        detail="Invalid username or password"
+
+# ==========================================
+# User Login
+# ==========================================
+@router.post("/login")
+def login(
+    request: schemas.LoginRequest,
+    db: Session = Depends(get_db)
+):
+    user = crud.authenticate_user(
+        db,
+        request.username,
+        request.password
     )
+
+    if not user:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid username or password"
+        )
+
+    return {
+        "message": "Login Successful",
+        "username": user.username,
+        "role": user.role
+    }

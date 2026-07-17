@@ -1,8 +1,10 @@
 fastapi
-uvicorn
+uvicorn[standard]
 sqlalchemy
 python-dotenv
 pydantic
 pydantic-settings
-python-jose
+email-validator
+python-jose[cryptography]
 passlib[bcrypt]
+psycopg2-binary

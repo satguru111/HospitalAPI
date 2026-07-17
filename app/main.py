@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from app.database import engine, Base
 from app.config import settings
+from app import models
 
 from app.routers import patient
 from app.routers import auth

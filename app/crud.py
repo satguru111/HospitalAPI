@@ -103,3 +103,44 @@ def get_visits_by_patient(db: Session,
     return db.query(models.Visit).filter(
         models.Visit.patient_id == patient_id
     ).all()
+
+
+def create_user(db: Session, user: schemas.UserCreate):
+
+    db_user = models.User(
+        name=user.name,
+        username=user.username,
+        email=user.email,
+        password=user.password,
+        role=user.role
+    )
+
+    db.add(db_user)
+
+    db.commit()
+
+    db.refresh(db_user)
+
+    return db_user
+
+def get_user_by_username(db: Session, username: str):
+
+    return db.query(models.User).filter(
+        models.User.username == username
+    ).first()
+
+
+def authenticate_user(
+        db: Session,
+        username: str,
+        password: str):
+
+    user = get_user_by_username(db, username)
+
+    if not user:
+        return None
+
+    if user.password != password:
+        return None
+
+    return user

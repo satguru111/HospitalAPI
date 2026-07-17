@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel,EmailStr
 from typing import Optional
 
 
@@ -72,3 +72,40 @@ class LoginRequest(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str
+
+
+
+
+class UserCreate(BaseModel):
+        name: str
+        username: str
+        email: EmailStr
+        password: str
+        role: str = "ANM"
+
+    # ==========================================
+    # User Response
+    # ==========================================
+class UserResponse(BaseModel):
+        id: int
+        name: str
+        username: str
+        email: EmailStr
+        role: str
+        is_active: str
+
+        class Config:
+            from_attributes = True
+
+    # ==========================================
+    # Login Request
+    # ==========================================
+class LoginRequest(BaseModel):
+        username: str
+        password: str
+
+    # ==========================================
+    # Login Response
+    # ==========================================
+class LoginResponse(BaseModel):
+        message: str
